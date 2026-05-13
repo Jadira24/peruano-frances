@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap"/>
+<title>Transformación Digital – I.E. Peruano Francés</title>
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #0F2035;
+    --blue: #1E88E5;
+    --purple: #7C4DFF;
+    --green: #00C853;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Poppins', sans-serif; background: var(--navy); color: #fff; }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(13,27,42,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(30,136,229,0.12);
+  }
+  .pulse-glow { animation: pulseGlow 2.5s ease-in-out infinite; }
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 0 8px rgba(30,136,229,0.4); }
+    50%      { box-shadow: 0 0 18px rgba(124,77,255,0.6); }
+  }
+
+  /* ── GENERAL ── */
+  .section { padding: 80px 0; }
+  .hero-bg { position: relative; background: radial-gradient(ellipse at 60% 0%, rgba(30,136,229,0.15) 0%, transparent 70%), var(--navy); }
+  .circuit-bg {
+    position: absolute; inset: 0; opacity: .04;
+    background-image: repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(30,136,229,.5) 40px,rgba(30,136,229,.5) 41px),
+      repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(30,136,229,.5) 40px,rgba(30,136,229,.5) 41px);
+    pointer-events: none;
+  }
+  .particle { position: absolute; border-radius: 50%; animation: float linear infinite; }
+  @keyframes float { 0%{transform:translateY(0)} 50%{transform:translateY(-18px)} 100%{transform:translateY(0)} }
+  .gradient-text { background: linear-gradient(135deg,#1E88E5,#7C4DFF); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .gradient-text-green { background: linear-gradient(135deg,#00C853,#1E88E5); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .shimmer-text { background: linear-gradient(90deg,#fff 0%,#7C4DFF 40%,#1E88E5 60%,#fff 100%); background-size:200%; -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; animation:shimmer 3s linear infinite; }
+  @keyframes shimmer { 0%{background-position:200%} 100%{background-position:-200%} }
+  .glass-card { background: rgba(22,48,72,0.45); border: 1px solid rgba(30,136,229,0.18); border-radius: 16px; backdrop-filter: blur(8px); }
+  .badge { display:inline-flex; align-items:center; padding:4px 14px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .badge-green { background:rgba(0,200,83,0.12); color:#00C853; border:1px solid rgba(0,200,83,0.3); }
+  .badge-blue  { background:rgba(30,136,229,0.12); color:#42A5F5; border:1px solid rgba(30,136,229,0.3); }
+  .badge-purple{ background:rgba(124,77,255,0.12); color:#B39DFF; border:1px solid rgba(124,77,255,0.3); }
+  .section-divider { height:1px; background:linear-gradient(90deg,transparent,rgba(30,136,229,0.25),transparent); }
+  .fade-in { opacity:0; transform:translateY(24px); transition:opacity .6s ease,transform .6s ease; }
+  .fade-in.visible { opacity:1; transform:none; }
+  .tab-btn {
+    padding:8px 18px; border-radius:10px; border:none; cursor:pointer; font-family:'Poppins',sans-serif;
+    font-size:13px; font-weight:600; transition:all .2s;
+    background:transparent; color:#8BA3BC;
+  }
+  .tab-btn.active { background:rgba(30,136,229,0.18); color:#fff; }
+  .tab-btn:hover:not(.active) { color:#fff; background:rgba(255,255,255,0.05); }
+  .data-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .data-table thead tr { background:rgba(30,136,229,0.12); }
+  .data-table th { padding:12px 16px; text-align:left; font-weight:600; color:#42A5F5; font-size:12px; letter-spacing:.05em; text-transform:uppercase; }
+  .data-table td { padding:12px 16px; color:#8BA3BC; border-bottom:1px solid rgba(30,136,229,0.08); }
+  .kpi-card {
+    background:rgba(22,48,72,0.45); border:1px solid rgba(var(--kpi-color,30,136,229),0.2);
+    border-radius:14px; padding:18px; text-align:center; transition:transform .2s;
+  }
+  .kpi-card:hover { transform:translateY(-3px); }
+  .max-w-7xl { max-width:1280px; }
+  .mx-auto { margin-left:auto; margin-right:auto; }
+
+  /* ══════════════════════════════════════
+     NUEVA SECCIÓN: ANÁLISIS PROBLEMAS Y OBJETIVOS
+  ══════════════════════════════════════ */
+  #analisis { background: linear-gradient(180deg, var(--navy) 0%, #081422 100%); }
+
+  /* Tabs internos de la sección */
+  .analisis-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    background: rgba(8,20,34,0.7); border: 1px solid rgba(30,136,229,0.15);
+    border-radius: 14px; padding: 6px; margin-bottom: 36px;
+  }
+  .analisis-tab {
+    flex: 1; min-width: 160px; padding: 10px 14px; border-radius: 10px; border: none;
+    cursor: pointer; font-family: 'Poppins',sans-serif; font-size: 13px; font-weight: 600;
+    transition: all .25s; background: transparent; color: #8BA3BC; white-space: nowrap;
+    text-align: center;
+  }
+  .analisis-tab.active { background: linear-gradient(135deg,rgba(30,136,229,0.25),rgba(124,77,255,0.2)); color: #fff; border: 1px solid rgba(30,136,229,0.3); }
+  .analisis-tab:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.05); }
+  .analisis-panel { display: none; }
+  .analisis-panel.active { display: block; }
+
+  /* Causa cards – filas de 5 */
+  .causa-card {
+    border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 8px;
+    transition: transform .2s;
+  }
+  .causa-card:hover { transform: translateY(-3px); }
+
+  /* Chips / badges de consecuencias */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  }
+  .chip-red   { background:rgba(244,67,54,0.13); color:#EF5350; border:1px solid rgba(244,67,54,0.3); }
+  .chip-green { background:rgba(0,200,83,0.12);  color:#00C853; border:1px solid rgba(0,200,83,0.3); }
+
+  /* Bloques árbol */
+  .tree-block { border-radius: 16px; padding: 24px; }
+  .tree-block-red   { background:rgba(244,67,54,0.07); border:1px solid rgba(244,67,54,0.2); }
+  .tree-block-blue  { background:linear-gradient(135deg,rgba(13,55,100,0.9),rgba(30,60,110,0.9)); border:1px solid rgba(30,136,229,0.4); }
+  .tree-block-brown { background:rgba(121,85,72,0.1); border:1px solid rgba(121,85,72,0.3); }
+  .tree-block-lightgreen { background:rgba(0,200,83,0.07); border:1px solid rgba(0,200,83,0.25); }
+  .tree-block-darkgreen  { background:linear-gradient(135deg,rgba(1,80,40,0.85),rgba(2,100,55,0.85)); border:1px solid rgba(0,200,83,0.4); }
+  .tree-block-teal  { background:rgba(0,150,136,0.09); border:1px solid rgba(0,150,136,0.3); }
+
+  .tree-list-item {
+    display:flex; align-items:flex-start; gap:10px;
+    padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05);
+    font-size:13px; color:#cdd8e3; line-height:1.5;
+  }
+  .tree-list-item:last-child { border-bottom:none; }
+  .tree-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+
+  /* Imagen árbol */
+  .tree-img-wrap {
+    width:100%; border-radius:16px; overflow:hidden;
+    border:1px solid rgba(30,136,229,0.2); margin-bottom:28px;
+  }
+  .tree-img-wrap img { width:100%; height:auto; display:block; }
+
+  /* Cards medios/objetivos verdes */
+  .medio-card {
+    border-radius:14px; padding:20px; border:1px solid rgba(0,200,83,0.2);
+    background:rgba(0,200,83,0.06); transition:transform .2s;
+  }
+  .medio-card:hover { transform:translateY(-3px); background:rgba(0,200,83,0.1); }
+
+  @media(max-width:768px){
+    .analisis-tab { font-size:11px; padding:8px 10px; }
+    .causa-card { min-width:100%; }
+  }
+</style>
+</head>
+<body>
+<div class="min-h-screen">
+
+<!-- ════════════ NAVBAR ════════════ -->
+<nav class="navbar" style="box-shadow:none">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between" style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center pulse-glow" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1E88E5,#7C4DFF)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+      </div>
+      <div>
+        <div style="color:#fff;font-weight:700;font-size:14px;line-height:1.2">Peruano Francés</div>
+        <div style="font-size:10px;font-weight:500;color:#1E88E5">Villa El Salvador · UNTELS</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap" class="hidden-mobile">
+      <a href="#inicio"      style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#8BA3BC;text-decoration:none;transition:all .2s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.color='#8BA3BC';this.style.background='transparent'">Inicio</a>
+      <a href="#descripcion" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#8BA3BC;text-decoration:none;transition:all .2s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.color='#8BA3BC';this.style.background='transparent'">Descripción</a>
+      <a href="#pmbok"       style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#8BA3BC;text-decoration:none;transition:all .2s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.color='#8BA3BC';this.style.background='transparent'">PMBOK</a>
+      <a href="#involucramiento" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#8BA3BC;text-decoration:none;transition:all .2s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.color='#8BA3BC';this.style.background='transparent'">Involucramiento</a>
+      <a href="#diagnostico" style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#8BA3BC;text-decoration:none;transition:all .2s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.color='#8BA3BC';this.style.background='transparent'">Diagnóstico</a>
+      <a href="#analisis"    style="padding:8px 12px;border-radius:8px;font-size:13px;font-weight:500;color:#8BA3BC;text-decoration:none;transition:all .2s" onmouseover="this.style.color='#fff';this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.color='#8BA3BC';this.style.background='transparent'">Análisis</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ════════════ INICIO ════════════ -->
+<section id="inicio" class="section hero-bg" style="padding-top:140px">
+  <div class="circuit-bg"></div>
+  <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none">
+    <div class="particle" style="width:4.6px;height:4.6px;left:30.7%;top:44%;background:#00C853;opacity:.23;animation-duration:4.8s;animation-delay:1.7s"></div>
+    <div class="particle" style="width:4.3px;height:4.3px;left:54%;top:86.7%;background:#7C4DFF;opacity:.33;animation-duration:7.7s;animation-delay:.2s"></div>
+    <div class="particle" style="width:2.1px;height:2.1px;left:36.6%;top:78%;background:#1E88E5;opacity:.24;animation-duration:6.8s;animation-delay:.73s"></div>
+    <div class="particle" style="width:4.9px;height:4.9px;left:80.3%;top:12.4%;background:#00C853;opacity:.33;animation-duration:6.7s;animation-delay:3.4s"></div>
+    <div class="particle" style="width:2.5px;height:2.5px;left:20%;top:78.2%;background:#7C4DFF;opacity:.22;animation-duration:5.2s;animation-delay:.07s"></div>
+    <div class="particle" style="width:2.1px;height:2.1px;left:47.9%;top:91%;background:#1E88E5;opacity:.11;animation-duration:6.3s;animation-delay:2.3s"></div>
+    <div class="particle" style="width:5.7px;height:5.7px;left:33.3%;top:62.6%;background:#00C853;opacity:.21;animation-duration:9s;animation-delay:3.2s"></div>
+    <div class="particle" style="width:5.1px;height:5.1px;left:39.2%;top:73.8%;background:#7C4DFF;opacity:.14;animation-duration:4.3s;animation-delay:2.3s"></div>
+  </div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6" style="position:relative;z-index:10">
+    <div class="fade-in" style="text-align:center;margin-bottom:24px">
+      <span class="badge badge-green" style="margin-bottom:24px;display:inline-flex">PRESENTACIÓN</span>
+      <h1 style="font-size:clamp(28px,5vw,52px);font-weight:900;line-height:1.15;margin-bottom:24px;max-width:900px;margin-left:auto;margin-right:auto;letter-spacing:-.02em">
+        Transformación Digital para la <span class="gradient-text">Mejora de la Gestión Académica</span> y Administrativa de la <span class="shimmer-text">I.E. Peruano Francés</span> – Villa El Salvador
+      </h1>
+    </div>
+    <div class="fade-in" style="max-width:760px;margin:0 auto 64px;text-align:center">
+      <p style="font-size:15px;line-height:1.75;color:#8BA3BC">El presente proyecto tiene como finalidad diseñar un plan estratégico de transformación digital basado en un diagnóstico real realizado en la Institución Educativa Peruano Francés – Villa El Salvador. A partir de una entrevista con la directora y la coordinadora académica, se identificaron problemáticas en los procesos académicos y administrativos, lo que permitió plantear soluciones tecnológicas orientadas a mejorar la eficiencia institucional y la calidad educativa.</p>
+    </div>
+    <div class="fade-in">
+      <p style="text-align:center;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1E88E5;margin-bottom:32px">Equipo del Proyecto</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px">
+        <div class="glass-card" style="padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+          <div style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;background:linear-gradient(135deg,#1E88E5,#7C4DFF)">JC</div>
+          <p style="font-size:13px;font-weight:600;color:#fff;line-height:1.4">Jair Emanuel Castillo Roldán</p>
+          <span class="badge badge-blue">UNTELS 2025</span>
+        </div>
+        <div class="glass-card" style="padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+          <div style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;background:linear-gradient(135deg,#7C4DFF,#00C853)">NR</div>
+          <p style="font-size:13px;font-weight:600;color:#fff;line-height:1.4">Nick Ronald Rimache Oropeza</p>
+          <span class="badge badge-blue">UNTELS 2025</span>
+        </div>
+        <div class="glass-card" style="padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+          <div style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;background:linear-gradient(135deg,#00C853,#FF6D00)">LP</div>
+          <p style="font-size:13px;font-weight:600;color:#fff;line-height:1.4">Lilibeth Kimiu Pezo Lanchi</p>
+          <span class="badge badge-blue">UNTELS 2025</span>
+        </div>
+        <div class="glass-card" style="padding:24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+          <div style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;background:linear-gradient(135deg,#FF6D00,#1E88E5)">JV</div>
+          <p style="font-size:13px;font-weight:600;color:#fff;line-height:1.4">Jadira Dina Vásquez Castro</p>
+          <span class="badge badge-blue">UNTELS 2025</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════ DESCRIPCIÓN ════════════ -->
+<section id="descripcion" class="section" style="background:linear-gradient(180deg,var(--navy) 0%,#0A1520 100%)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="fade-in" style="text-align:center;margin-bottom:64px">
+      <span class="badge badge-blue" style="margin-bottom:16px;display:inline-flex">Descripción del Proyecto</span>
+      <h2 style="font-size:clamp(24px,4vw,40px);font-weight:700;color:#fff;margin-bottom:16px;line-height:1.2">Plan Estratégico de Transformación Digital</h2>
+      <p style="font-size:14px;color:#8BA3BC;max-width:640px;margin:0 auto;line-height:1.7">Diagnóstico y propuesta de soluciones para mejorar la eficiencia operativa de la institución</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-bottom:40px">
+      <div class="fade-in"><div class="glass-card" style="padding:28px;height:100%">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div style="padding:8px;border-radius:8px;background:rgba(30,136,229,0.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C4DFF" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
+          <h3 style="font-weight:700;color:#fff;font-size:17px">Descripción</h3>
+        </div>
+        <p style="color:#8BA3BC;line-height:1.7;font-size:14px">La Institución Educativa Peruano Francés, ubicada en Villa El Salvador, es un centro educativo privado que brinda formación en los niveles inicial, primaria y secundaria. Su gestión académica presenta limitaciones en el uso de herramientas digitales, evidenciando oportunidades de mejora.</p>
+      </div></div>
+      <div class="fade-in"><div class="glass-card" style="padding:28px;height:100%">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div style="padding:8px;border-radius:8px;background:rgba(0,200,83,0.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
+          <h3 style="font-weight:700;color:#fff;font-size:17px">Objetivo General</h3>
+        </div>
+        <p style="color:#8BA3BC;line-height:1.7;font-size:14px">Diseñar un plan estratégico de transformación digital que permita mejorar la eficiencia operativa, la calidad educativa y la toma de decisiones en la institución educativa.</p>
+      </div></div>
+    </div>
+    <div class="fade-in"><div class="glass-card" style="padding:28px;margin-bottom:40px">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+        <div style="padding:8px;border-radius:8px;background:rgba(124,77,255,0.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C4DFF" stroke-width="2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></div>
+        Objetivos Específicos
+      </h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;font-weight:500;color:#fff">Evaluar el nivel de madurez digital</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;font-weight:500;color:#fff">Identificar brechas tecnológicas</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;font-weight:500;color:#fff">Proponer soluciones digitales</span></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;font-weight:500;color:#fff">Promover la adopción tecnológica</span></div>
+      </div>
+    </div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-bottom:40px">
+      <div class="fade-in"><div class="glass-card" style="padding:28px;height:100%">
+        <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:16px;display:flex;align-items:center;gap:12px">
+          <div style="padding:8px;border-radius:8px;background:rgba(30,136,229,0.15)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>Justificación
+        </h3>
+        <p style="color:#8BA3BC;line-height:1.7;font-size:14px">La institución presenta limitaciones en el uso de tecnología, digitalización de procesos y dificultades en la comunicación con las partes interesadas, lo que genera la necesidad de un enfoque estructurado de transformación digital.</p>
+      </div></div>
+      <div class="fade-in"><div class="glass-card" style="padding:28px;height:100%">
+        <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+          <div style="padding:8px;border-radius:8px;background:rgba(0,200,83,0.12)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C4DFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>Alcance
+        </h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="padding:16px;border-radius:12px;text-align:center;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><p style="font-weight:600;color:#fff;font-size:13px">Diagnóstico</p><p style="font-size:11px;margin-top:4px;color:#8BA3BC">Situación actual</p></div>
+          <div style="padding:16px;border-radius:12px;text-align:center;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><p style="font-weight:600;color:#fff;font-size:13px">Identificación</p><p style="font-size:11px;margin-top:4px;color:#8BA3BC">Problemas y brechas</p></div>
+          <div style="padding:16px;border-radius:12px;text-align:center;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><p style="font-weight:600;color:#fff;font-size:13px">Diseño</p><p style="font-size:11px;margin-top:4px;color:#8BA3BC">Soluciones adaptadas</p></div>
+          <div style="padding:16px;border-radius:12px;text-align:center;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><p style="font-weight:600;color:#fff;font-size:13px">Propuesta</p><p style="font-size:11px;margin-top:4px;color:#8BA3BC">Plan detallado</p></div>
+        </div>
+      </div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px">
+      <div class="fade-in"><div class="glass-card" style="padding:28px">
+        <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:16px">Modelo de Ciclo de Vida</h3>
+        <div style="padding:16px;border-radius:12px;display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,rgba(124,77,255,0.1),rgba(30,136,229,0.1));border:1px solid rgba(124,77,255,0.3)">
+          <div style="font-size:36px;font-weight:900" class="gradient-text">PMBOK</div>
+          <div><p style="font-weight:600;color:#fff">Modelo Incremental</p><p style="font-size:13px;color:#8BA3BC">Alineado a las mejores prácticas del PMBOK</p></div>
+        </div>
+      </div></div>
+      <div class="fade-in"><div class="glass-card" style="padding:28px">
+        <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:16px">TGO / Normas Aplicadas</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;font-weight:500;color:#fff">ISO 21001 – Gestión Educativa</span></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;font-weight:500;color:#fff">ISO 27001 – Mejora continua</span></div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;font-weight:500;color:#fff">ISO 27701 – Seguridad de la información</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════ PMBOK ════════════ -->
+<section id="pmbok" class="section" style="background:var(--navy-mid)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="fade-in" style="text-align:center;margin-bottom:64px">
+      <span class="badge badge-purple" style="margin-bottom:16px;display:inline-flex">Proceso PMBOK</span>
+      <h2 style="font-size:clamp(24px,4vw,40px);font-weight:700;color:#fff;margin-bottom:16px">Gestión de Proyectos según PMBOK</h2>
+      <p style="font-size:14px;color:#8BA3BC;max-width:640px;margin:0 auto">Metodología estructurada en tres fases para la gestión efectiva del proyecto de transformación digital</p>
+    </div>
+    <!-- PMBOK tabs (simplified, functional) -->
+    <div class="fade-in" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px;padding:8px;border-radius:14px;background:rgba(13,27,42,0.6);border:1px solid rgba(30,136,229,0.15)">
+      <button class="tab-btn active" onclick="showPmbok(0,this)">Fase 1 – Entradas</button>
+      <button class="tab-btn" onclick="showPmbok(1,this)">Fase 2 – Herramientas y Técnicas</button>
+      <button class="tab-btn" onclick="showPmbok(2,this)">Fase 3 – Salidas</button>
+    </div>
+    <div id="pmbok-0" class="pmbok-panel">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(30,136,229,0.2)">
+          <div style="padding:16px 24px;background:rgba(22,48,72,0.5);font-weight:600;color:#fff;font-size:14px">Acta de Constitución del Proyecto</div>
+          <div style="padding:20px 24px;background:rgba(13,27,42,0.7);border-top:1px solid rgba(30,136,229,0.1)">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+              <div style="padding:16px;border-radius:12px;background:rgba(30,136,229,0.08);border:1px solid rgba(30,136,229,0.15)"><p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#42A5F5;margin-bottom:8px">Propósito</p><p style="font-size:13px;color:#fff">Migrar a ecosistema 100% digitalizado bajo ISO 21001 e ISO 27001</p></div>
+              <div style="padding:16px;border-radius:12px;background:rgba(30,136,229,0.08);border:1px solid rgba(30,136,229,0.15)"><p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#42A5F5;margin-bottom:8px">Objetivo Estratégico</p><p style="font-size:13px;color:#fff">Centralizar comunicación eliminando WhatsApp y registros manuales</p></div>
+              <div style="padding:16px;border-radius:12px;background:rgba(30,136,229,0.08);border:1px solid rgba(30,136,229,0.15)"><p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#42A5F5;margin-bottom:8px">Autoridad</p><p style="font-size:13px;color:#fff">Delegada por la dirección para diseño de propuesta</p></div>
+            </div>
+          </div>
+        </div>
+        <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(30,136,229,0.2)">
+          <div style="padding:16px 24px;background:rgba(22,48,72,0.5);font-weight:600;color:#fff;font-size:14px">Documentos de Negocio</div>
+          <div style="padding:20px 24px;background:rgba(13,27,42,0.7);border-top:1px solid rgba(30,136,229,0.1)">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+              <div style="padding:16px;border-radius:12px;background:rgba(124,77,255,0.08);border:1px solid rgba(124,77,255,0.2)"><p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#B39DFF;margin-bottom:8px">Caso de Negocio</p><p style="font-size:13px;color:#fff">Ineficiencia en doble registro de matrícula y morosidad en pensiones</p></div>
+              <div style="padding:16px;border-radius:12px;background:rgba(124,77,255,0.08);border:1px solid rgba(124,77,255,0.2)"><p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#B39DFF;margin-bottom:8px">Plan de Gestión de Beneficios</p><p style="font-size:13px;color:#fff">Optimización del tiempo administrativo y mejora en percepción de calidad</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="pmbok-1" class="pmbok-panel" style="display:none">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="padding:24px;border-radius:14px;background:rgba(22,48,72,0.4);border:1px solid rgba(30,136,229,0.2)">
+          <p style="font-weight:600;color:#fff;margin-bottom:12px">Juicio de Expertos</p>
+          <p style="font-size:13px;color:#8BA3BC">Análisis de especialistas en transformación digital educativa y gestión de proyectos.</p>
+        </div>
+        <div style="padding:24px;border-radius:14px;background:rgba(22,48,72,0.4);border:1px solid rgba(30,136,229,0.2)">
+          <p style="font-weight:600;color:#fff;margin-bottom:12px">Reuniones y Entrevistas</p>
+          <p style="font-size:13px;color:#8BA3BC">Sesiones de trabajo con la directora, coordinadora académica y docentes para relevamiento de información.</p>
+        </div>
+        <div style="padding:24px;border-radius:14px;background:rgba(22,48,72,0.4);border:1px solid rgba(30,136,229,0.2)">
+          <p style="font-weight:600;color:#fff;margin-bottom:12px">Análisis de Datos</p>
+          <p style="font-size:13px;color:#8BA3BC">Evaluación cuantitativa y cualitativa de los procesos académicos y administrativos actuales.</p>
+        </div>
+      </div>
+    </div>
+    <div id="pmbok-2" class="pmbok-panel" style="display:none">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="padding:24px;border-radius:14px;background:rgba(22,48,72,0.4);border:1px solid rgba(0,200,83,0.2)">
+          <p style="font-weight:600;color:#fff;margin-bottom:12px">Plan para la Dirección del Proyecto</p>
+          <p style="font-size:13px;color:#8BA3BC">Documento integrador con alcance, cronograma, costos, calidad, recursos, comunicaciones, riesgos y adquisiciones.</p>
+        </div>
+        <div style="padding:24px;border-radius:14px;background:rgba(22,48,72,0.4);border:1px solid rgba(0,200,83,0.2)">
+          <p style="font-weight:600;color:#fff;margin-bottom:12px">Registro de Interesados</p>
+          <p style="font-size:13px;color:#8BA3BC">Identificación completa de todas las partes interesadas y su nivel de involucramiento.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════ INVOLUCRAMIENTO ════════════ -->
+<section id="involucramiento" class="section" style="background:var(--navy)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="fade-in" style="text-align:center;margin-bottom:64px">
+      <span class="badge badge-green" style="margin-bottom:16px;display:inline-flex">Plan de Involucramiento</span>
+      <h2 style="font-size:clamp(24px,4vw,40px);font-weight:700;color:#fff;margin-bottom:16px">Gestión de Interesados</h2>
+      <p style="font-size:14px;color:#8BA3BC;max-width:640px;margin:0 auto">Estrategias para asegurar la participación efectiva y minimizar resistencias durante todo el ciclo de vida del proyecto</p>
+    </div>
+    <div class="fade-in"><div class="glass-card" style="padding:28px;margin-bottom:32px;border-left:4px solid #00C853">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:12px">Objetivo del Plan</h3>
+      <p style="color:#8BA3BC;line-height:1.7;font-size:14px">Definir estrategias y acciones para identificar, analizar y gestionar adecuadamente a los interesados, asegurando su participación efectiva y minimizando resistencias durante todo el ciclo de vida del proyecto.</p>
+    </div></div>
+    <div class="fade-in"><div class="glass-card" style="padding:28px;margin-bottom:32px">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:20px">Identificación de Interesados</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Directora General</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Coordinadora Académica</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Docentes</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Personal Administrativo</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Padres de Familia</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Estudiantes</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">UGEL 01 – MINEDU</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Proveedor Unipol</span></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:rgba(30,136,229,0.07);border:1px solid rgba(30,136,229,0.15)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff">Equipo del Proyecto UNTELS</span></div>
+      </div>
+    </div></div>
+    <div class="fade-in" style="margin-bottom:32px">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:16px">Matriz de Involucramiento</h3>
+      <div style="overflow-x:auto;border-radius:12px;border:1px solid rgba(30,136,229,0.2)">
+        <table class="data-table">
+          <thead><tr><th>Interesado</th><th>Nivel Actual</th><th>Nivel Deseado</th><th>Estrategia</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:600;color:#fff">Directora General</td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,193,7,0.12);color:#FFC107">Apoyo moderado</span></td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,83,0.12);color:#00C853">Líder activo</span></td><td>Gestión cercana, reuniones estratégicas</td></tr>
+            <tr><td style="font-weight:600;color:#fff">Coordinadora Académica</td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,193,7,0.12);color:#FFC107">Apoyo</span></td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,83,0.12);color:#00C853">Apoyo activo</span></td><td>Involucramiento en decisiones</td></tr>
+            <tr><td style="font-weight:600;color:#fff">Docentes</td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,193,7,0.12);color:#FFC107">Neutral</span></td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,83,0.12);color:#00C853">Apoyo</span></td><td>Capacitación y acompañamiento</td></tr>
+            <tr><td style="font-weight:600;color:#fff">Personal Administrativo</td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,193,7,0.12);color:#FFC107">Neutral</span></td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,83,0.12);color:#00C853">Apoyo</span></td><td>Automatización + soporte</td></tr>
+            <tr><td style="font-weight:600;color:#fff">Padres de Familia</td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,193,7,0.12);color:#FFC107">Neutral</span></td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,83,0.12);color:#00C853">Apoyo</span></td><td>Comunicación constante</td></tr>
+            <tr><td style="font-weight:600;color:#fff">UGEL / MINEDU</td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,193,7,0.12);color:#FFC107">Neutral</span></td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,83,0.12);color:#00C853">Neutral</span></td><td>Cumplimiento normativo</td></tr>
+            <tr><td style="font-weight:600;color:#fff">Equipo UNTELS</td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(255,193,7,0.12);color:#FFC107">Apoyo activo</span></td><td><span style="font-size:11px;padding:4px 10px;border-radius:999px;background:rgba(0,200,83,0.12);color:#00C853">Líder</span></td><td>Seguimiento y control</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════ DIAGNÓSTICO ════════════ -->
+<section id="diagnostico" class="section" style="background:linear-gradient(180deg,#0A1520 0%,var(--navy) 100%)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="fade-in" style="text-align:center;margin-bottom:64px">
+      <span class="badge badge-blue" style="margin-bottom:16px;display:inline-flex">Diagnóstico</span>
+      <h2 style="font-size:clamp(24px,4vw,40px);font-weight:700;color:#fff;margin-bottom:16px">Situación Actual de la Institución</h2>
+      <p style="font-size:14px;color:#8BA3BC;max-width:640px;margin:0 auto">Análisis realizado mediante entrevista directa con la directora y la coordinadora académica</p>
+    </div>
+    <div class="fade-in"><div class="glass-card" style="padding:28px;margin-bottom:32px">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:12px">Diagnóstico de la Situación Actual</h3>
+      <p style="color:#8BA3BC;line-height:1.7;font-size:14px">El diagnóstico se realizó mediante una entrevista directa con la directora y la coordinadora académica, lo que permitió obtener información real sobre los procesos del colegio.</p>
+    </div></div>
+    <div class="fade-in">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:20px">Problemas Identificados</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:40px">
+        <div class="glass-card" style="padding:20px"><div style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C4DFF" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div><p style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px">Matrícula mixta</p><p style="font-size:12px;color:#8BA3BC">Proceso manual + digital sin integración</p></div>
+        <div class="glass-card" style="padding:20px"><div style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C4DFF" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div><p style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px">Documentos físicos</p><p style="font-size:12px;color:#8BA3BC">Uso excesivo de papel en procesos</p></div>
+        <div class="glass-card" style="padding:20px"><div style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div><p style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px">Dependencia WhatsApp</p><p style="font-size:12px;color:#8BA3BC">Comunicación informal no institucional</p></div>
+        <div class="glass-card" style="padding:20px"><div style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC107" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg></div><p style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px">Limitaciones de internet</p><p style="font-size:12px;color:#8BA3BC">Conectividad insuficiente en la IE</p></div>
+        <div class="glass-card" style="padding:20px"><div style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7C4DFF" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect></svg></div><p style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px">Brecha tecnológica</p><p style="font-size:12px;color:#8BA3BC">Diferente nivel tecnológico en docentes</p></div>
+        <div class="glass-card" style="padding:20px"><div style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC107" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line></svg></div><p style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px">Errores en registros</p><p style="font-size:12px;color:#8BA3BC">Inconsistencias en la plataforma</p></div>
+        <div class="glass-card" style="padding:20px"><div style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div><p style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px">Limitaciones presupuestarias</p><p style="font-size:12px;color:#8BA3BC">Recursos económicos restringidos</p></div>
+      </div>
+    </div>
+    <div class="fade-in"><div class="glass-card" style="padding:28px">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        <span class="gradient-text-green">Propuestas Iniciales</span>
+      </h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff;line-height:1.6">Implementar un sistema más integrado para la gestión académica, administrativa y comunicación</span></div>
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff;line-height:1.6">Digitalizar completamente los procesos de matrícula, pagos y control académico</span></div>
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff;line-height:1.6">Fortalecer la capacitación tecnológica de docentes y personal administrativo</span></div>
+        <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:12px;background:rgba(0,200,83,0.06);border:1px solid rgba(0,200,83,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px"><polyline points="20 6 9 17 4 12"></polyline></svg><span style="font-size:13px;color:#fff;line-height:1.6">Mejorar los canales de comunicación institucional, reduciendo la dependencia de WhatsApp</span></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ══════════════════════════════════════════════════
+     ✨ NUEVA SECCIÓN: ANÁLISIS DE PROBLEMAS Y OBJETIVOS
+══════════════════════════════════════════════════ -->
+<section id="analisis" class="section">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+
+    <!-- Header -->
+    <div class="fade-in" style="text-align:center;margin-bottom:48px">
+      <span class="badge badge-purple" style="margin-bottom:16px;display:inline-flex">Análisis Estratégico</span>
+      <h2 style="font-size:clamp(24px,4vw,40px);font-weight:700;color:#fff;margin-bottom:16px;line-height:1.2">Análisis de Problemas y Objetivos</h2>
+      <p style="font-size:14px;color:#8BA3BC;max-width:640px;margin:0 auto;line-height:1.7">Identificación y estructuración de causas, efectos y objetivos para la transformación digital de la I.E. Peruano Francés</p>
+    </div>
+
+    <!-- Tabs internos -->
+    <div class="fade-in analisis-tabs">
+      <button class="analisis-tab active" onclick="showAnalisis('problema',this)">📊 Análisis del Problema</button>
+      <button class="analisis-tab" onclick="showAnalisis('arbol-problemas',this)">🌳 Árbol de Problemas</button>
+      <button class="analisis-tab" onclick="showAnalisis('objetivo',this)">🎯 Análisis del Objetivo</button>
+      <button class="analisis-tab" onclick="showAnalisis('arbol-objetivos',this)">🌳 Árbol de Objetivos</button>
+    </div>
+
+    <!-- ── PANEL 1: ANÁLISIS DEL PROBLEMA ── -->
+    <div id="panel-problema" class="analisis-panel active">
+
+      <!-- Problema principal -->
+      <div style="background:linear-gradient(135deg,rgba(30,136,229,0.12),rgba(124,77,255,0.1));border:1px solid rgba(30,136,229,0.3);border-radius:16px;padding:28px;margin-bottom:32px;display:flex;gap:20px;align-items:flex-start">
+        <div style="font-size:28px;flex-shrink:0">📌</div>
+        <div>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#42A5F5;margin-bottom:10px">Problema Principal</p>
+          <p style="font-size:15px;font-weight:600;color:#fff;line-height:1.65">La Institución Educativa Peruano Francés – Villa El Salvador presenta un <span style="color:#42A5F5">bajo nivel de transformación digital</span> en sus procesos académicos y administrativos, lo que genera ineficiencias, dificultades de comunicación y limitaciones en la gestión institucional.</p>
+        </div>
+      </div>
+
+      <!-- Causas -->
+      <h3 style="font-weight:700;color:#fff;font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+        <span style="width:4px;height:20px;border-radius:4px;background:linear-gradient(#1E88E5,#7C4DFF);display:inline-block"></span>
+        Causas Identificadas
+      </h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:32px">
+        <div class="causa-card" style="background:rgba(124,77,255,0.09);border:1px solid rgba(124,77,255,0.25)">
+          <div style="font-size:22px">🔹</div>
+          <p style="font-weight:700;color:#B39DFF;font-size:14px">Procesos manuales</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Uso de documentos físicos en matrículas y registros</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Duplicidad de información</p>
+        </div>
+        <div class="causa-card" style="background:rgba(30,136,229,0.09);border:1px solid rgba(30,136,229,0.25)">
+          <div style="font-size:22px">🔹</div>
+          <p style="font-weight:700;color:#42A5F5;font-size:14px">Limitaciones tecnológicas</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Infraestructura tecnológica insuficiente</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Falta de equipos y conectividad</p>
+        </div>
+        <div class="causa-card" style="background:rgba(255,193,7,0.08);border:1px solid rgba(255,193,7,0.25)">
+          <div style="font-size:22px">🔹</div>
+          <p style="font-weight:700;color:#FFC107;font-size:14px">Bajo nivel de competencias digitales</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Diferente nivel de manejo tecnológico entre docentes</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Falta de capacitación continua</p>
+        </div>
+        <div class="causa-card" style="background:rgba(0,200,83,0.08);border:1px solid rgba(0,200,83,0.25)">
+          <div style="font-size:22px">🔹</div>
+          <p style="font-weight:700;color:#00C853;font-size:14px">Problemas de comunicación</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Dependencia de WhatsApp</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Uso limitado de plataformas institucionales</p>
+        </div>
+        <div class="causa-card" style="background:rgba(255,109,0,0.08);border:1px solid rgba(255,109,0,0.25)">
+          <div style="font-size:22px">🔹</div>
+          <p style="font-weight:700;color:#FF8A50;font-size:14px">Limitaciones económicas</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Presupuesto reducido para inversión tecnológica</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Retrasos en pagos de pensiones</p>
+        </div>
+      </div>
+
+      <!-- Consecuencias -->
+      <h3 style="font-weight:700;color:#fff;font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+        <span style="width:4px;height:20px;border-radius:4px;background:linear-gradient(#EF5350,#FF8A65);display:inline-block"></span>
+        Consecuencias
+      </h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <span class="chip chip-red">⚠ Procesos administrativos lentos</span>
+        <span class="chip chip-red">⚠ Errores en registros académicos</span>
+        <span class="chip chip-red">⚠ Dificultad en la comunicación con padres</span>
+        <span class="chip chip-red">⚠ Baja eficiencia institucional</span>
+        <span class="chip chip-red">⚠ Pérdida de tiempo y recursos</span>
+      </div>
+    </div>
+
+    <!-- ── PANEL 2: ÁRBOL DE PROBLEMAS ── -->
+    <div id="panel-arbol-problemas" class="analisis-panel">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:20px;text-align:center">
+        Árbol de Problemas — Transformación digital en la Institución Educativa Peruano Francés – Villa El Salvador
+      </h3>
+
+      <!-- Imagen del árbol -->
+      <div class="tree-img-wrap">
+        <img src="arbol.png" alt="Árbol de Problemas y Objetivos – I.E. Peruano Francés"
+             onerror="this.style.display='none';document.getElementById('arbol-fallback').style.display='flex'"/>
+        <div id="arbol-fallback" style="display:none;padding:40px;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(22,48,72,0.5)">
+          <div style="font-size:48px">🌳</div>
+          <p style="color:#8BA3BC;font-size:13px;text-align:center">Imagen del Árbol de Problemas<br><span style="font-size:11px;color:#4a6580">Sube el archivo <strong>arbol.png</strong> junto con este HTML a Netlify</span></p>
+        </div>
+      </div>
+
+      <!-- Bloques visuales -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- EFECTOS -->
+        <div class="tree-block tree-block-red">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <span style="font-size:20px">🍂</span>
+            <h4 style="font-weight:700;color:#EF5350;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Efectos</h4>
+            <span style="font-size:11px;color:#8BA3BC;font-style:italic">Consecuencias negativas que genera el problema</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px">
+            <div class="tree-list-item"><div class="tree-dot" style="background:#EF5350"></div>Procesos administrativos ineficientes y costosos</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#EF5350"></div>Comunicación desorganizada y poco efectiva</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#EF5350"></div>Baja calidad en la gestión académica y administrativa</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#EF5350"></div>Toma de decisiones lenta y con información incompleta</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#EF5350"></div>Pérdida de tiempo y recursos (papel, impresiones, archivos físicos)</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#EF5350"></div>Baja satisfacción de padres, estudiantes y docentes</div>
+          </div>
+        </div>
+
+        <!-- PROBLEMA CENTRAL -->
+        <div class="tree-block tree-block-blue" style="text-align:center;padding:32px">
+          <span style="font-size:28px">🌲</span>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#42A5F5;margin:8px 0">Problema Central</p>
+          <p style="font-size:18px;font-weight:800;color:#fff;line-height:1.4;max-width:700px;margin:0 auto">Bajo nivel de transformación digital en la gestión académica y administrativa del colegio</p>
+        </div>
+
+        <!-- CAUSAS -->
+        <div class="tree-block tree-block-brown">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <span style="font-size:20px">🌱</span>
+            <h4 style="font-weight:700;color:#A1887F;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Causas</h4>
+            <span style="font-size:11px;color:#8BA3BC;font-style:italic">Origen de los problemas</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px">
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Procesos manuales y uso de papel en matrículas, registros y evaluaciones</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Uso limitado de herramientas y plataformas digitales</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Falta de capacitación y bajo nivel de competencias digitales</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Infraestructura tecnológica insuficiente o desactualizada</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Resistencia al cambio y poca cultura digital</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Datos dispersos, duplicados o incorrectos</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Sistemas y plataformas no integradas entre sí</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#A1887F"></div>Presupuesto limitado para inversión en tecnología</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── PANEL 3: ANÁLISIS DEL OBJETIVO ── -->
+    <div id="panel-objetivo" class="analisis-panel">
+
+      <!-- Objetivo principal -->
+      <div style="background:linear-gradient(135deg,rgba(0,200,83,0.1),rgba(30,136,229,0.1));border:1px solid rgba(0,200,83,0.3);border-radius:16px;padding:28px;margin-bottom:32px;display:flex;gap:20px;align-items:flex-start">
+        <div style="font-size:28px;flex-shrink:0">🎯</div>
+        <div>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#00C853;margin-bottom:10px">Objetivo Principal</p>
+          <p style="font-size:15px;font-weight:600;color:#fff;line-height:1.65">Mejorar el nivel de transformación digital en la gestión académica y administrativa de la Institución Educativa Peruano Francés mediante la <span style="color:#00C853">implementación de herramientas tecnológicas</span> y estrategias digitales.</p>
+        </div>
+      </div>
+
+      <!-- Medios -->
+      <h3 style="font-weight:700;color:#fff;font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+        <span style="width:4px;height:20px;border-radius:4px;background:linear-gradient(#00C853,#1E88E5);display:inline-block"></span>
+        Medios para Alcanzar el Objetivo
+      </h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:32px">
+        <div class="medio-card">
+          <div style="font-size:22px;margin-bottom:8px">🔹</div>
+          <p style="font-weight:700;color:#00C853;font-size:14px;margin-bottom:8px">Digitalización de procesos</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Matrículas digitales</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Automatización de registros</p>
+        </div>
+        <div class="medio-card">
+          <div style="font-size:22px;margin-bottom:8px">🔹</div>
+          <p style="font-weight:700;color:#42A5F5;font-size:14px;margin-bottom:8px">Fortalecimiento tecnológico</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Mejora de infraestructura</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Implementación de plataformas</p>
+        </div>
+        <div class="medio-card">
+          <div style="font-size:22px;margin-bottom:8px">🔹</div>
+          <p style="font-weight:700;color:#B39DFF;font-size:14px;margin-bottom:8px">Capacitación</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Formación docente en competencias digitales</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Uso de herramientas tecnológicas</p>
+        </div>
+        <div class="medio-card">
+          <div style="font-size:22px;margin-bottom:8px">🔹</div>
+          <p style="font-weight:700;color:#FFC107;font-size:14px;margin-bottom:8px">Mejora de comunicación</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Integración de plataformas institucionales</p>
+          <p style="font-size:12px;color:#8BA3BC;line-height:1.5">Notificaciones digitales</p>
+        </div>
+      </div>
+
+      <!-- Resultados esperados -->
+      <h3 style="font-weight:700;color:#fff;font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
+        <span style="width:4px;height:20px;border-radius:4px;background:linear-gradient(#00C853,#69F0AE);display:inline-block"></span>
+        Resultados Esperados
+      </h3>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <span class="chip chip-green">✓ Procesos más rápidos y eficientes</span>
+        <span class="chip chip-green">✓ Mejor comunicación institucional</span>
+        <span class="chip chip-green">✓ Reducción de errores</span>
+        <span class="chip chip-green">✓ Mayor satisfacción de padres y estudiantes</span>
+        <span class="chip chip-green">✓ Mejor toma de decisiones</span>
+      </div>
+    </div>
+
+    <!-- ── PANEL 4: ÁRBOL DE OBJETIVOS ── -->
+    <div id="panel-arbol-objetivos" class="analisis-panel">
+      <h3 style="font-weight:700;color:#fff;font-size:17px;margin-bottom:20px;text-align:center">
+        Árbol de Objetivos — Transformación digital en la Institución Educativa Peruano Francés – Villa El Salvador
+      </h3>
+
+      <!-- Imagen del árbol (misma imagen, segunda mitad) -->
+      <div class="tree-img-wrap">
+        <img src="arbol.png" alt="Árbol de Objetivos – I.E. Peruano Francés"
+             onerror="this.style.display='none';document.getElementById('arbol-obj-fallback').style.display='flex'"/>
+        <div id="arbol-obj-fallback" style="display:none;padding:40px;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(22,48,72,0.5)">
+          <div style="font-size:48px">🌳</div>
+          <p style="color:#8BA3BC;font-size:13px;text-align:center">Imagen del Árbol de Objetivos<br><span style="font-size:11px;color:#4a6580">Sube el archivo <strong>arbol.png</strong> junto con este HTML a Netlify</span></p>
+        </div>
+      </div>
+
+      <!-- Bloques visuales verdes -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+
+        <!-- FINES -->
+        <div class="tree-block tree-block-lightgreen">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <span style="font-size:20px">🌟</span>
+            <h4 style="font-weight:700;color:#69F0AE;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Fines</h4>
+            <span style="font-size:11px;color:#8BA3BC;font-style:italic">Resultados positivos que se desean alcanzar</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px">
+            <div class="tree-list-item"><div class="tree-dot" style="background:#69F0AE"></div>Procesos administrativos eficientes y optimizados</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#69F0AE"></div>Comunicación organizada, clara y efectiva</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#69F0AE"></div>Alta calidad en la gestión académica y administrativa</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#69F0AE"></div>Toma de decisiones rápida, oportuna y basada en datos</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#69F0AE"></div>Ahorro de tiempo y recursos (digitales, automatizados y sostenibles)</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#69F0AE"></div>Alta satisfacción de padres, estudiantes y docentes</div>
+          </div>
+        </div>
+
+        <!-- OBJETIVO CENTRAL -->
+        <div class="tree-block tree-block-darkgreen" style="text-align:center;padding:32px">
+          <span style="font-size:28px">🌲</span>
+          <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#69F0AE;margin:8px 0">Objetivo Central</p>
+          <p style="font-size:18px;font-weight:800;color:#fff;line-height:1.4;max-width:700px;margin:0 auto">Alcanzar un alto nivel de transformación digital en la gestión académica y administrativa del colegio</p>
+        </div>
+
+        <!-- MEDIOS -->
+        <div class="tree-block tree-block-teal">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <span style="font-size:20px">🌱</span>
+            <h4 style="font-weight:700;color:#4DB6AC;font-size:15px;text-transform:uppercase;letter-spacing:.06em">Medios</h4>
+            <span style="font-size:11px;color:#8BA3BC;font-style:italic">Acciones y medios necesarios para lograr el objetivo</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px">
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Digitalizar procesos académicos y administrativos (matrículas, registros, evaluaciones)</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Implementar y utilizar herramientas y plataformas digitales</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Capacitar al personal docente y administrativo en competencias digitales</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Mejorar y actualizar la infraestructura tecnológica</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Fomentar la cultura digital y la apertura al cambio</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Gestionar datos centralizados, precisos e integrados</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Integrar sistemas y plataformas institucionales</div>
+            <div class="tree-list-item"><div class="tree-dot" style="background:#4DB6AC"></div>Gestionar y optimizar el presupuesto para inversión tecnológica</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- ══ FIN NUEVA SECCIÓN ══ -->
+
+<div class="section-divider"></div>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer style="background:#080F18;border-top:1px solid rgba(30,136,229,0.15);padding:48px 24px 32px">
+  <div class="max-w-7xl mx-auto">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px;margin-bottom:40px">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <div style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1E88E5,#7C4DFF)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.73a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></div>
+          <div><p style="color:#fff;font-weight:700;font-size:14px">Transformación Digital</p><p style="font-size:12px;color:#1E88E5">I.E. Peruano Francés</p></div>
+        </div>
+        <p style="font-size:12px;color:#8BA3BC;line-height:1.7">Plan estratégico de transformación digital para mejorar la gestión académica y administrativa.</p>
+      </div>
+      <div>
+        <p style="font-weight:700;font-size:14px;color:#42A5F5;margin-bottom:16px">Institución</p>
+        <p style="font-size:13px;color:#fff;margin-bottom:6px">Universidad Nacional Tecnológica de Lima Sur</p>
+        <p style="font-size:12px;color:#8BA3BC">UNTELS – Villa El Salvador, Lima, Perú</p>
+      </div>
+      <div>
+        <p style="font-weight:700;font-size:14px;color:#42A5F5;margin-bottom:16px">Equipo</p>
+        <p style="font-size:12px;color:#8BA3BC;margin-bottom:6px">Jair Emanuel Castillo Roldán</p>
+        <p style="font-size:12px;color:#8BA3BC;margin-bottom:6px">Nick Ronald Rimache Oropeza</p>
+        <p style="font-size:12px;color:#8BA3BC;margin-bottom:6px">Lilibeth Kimiu Pezo Lanchi</p>
+        <p style="font-size:12px;color:#8BA3BC">Jadira Dina Vásquez Castro</p>
+      </div>
+    </div>
+    <div class="section-divider" style="margin-bottom:24px"></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <p style="font-size:12px;color:#8BA3BC">Transformación Digital · I.E. Peruano Francés · Villa El Salvador</p>
+      <p style="font-size:12px;color:#8BA3BC">UNTELS · 2025 · Gestión de Proyectos TI</p>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+// ── Fade-in on scroll ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ── PMBOK tabs ──
+function showPmbok(idx, btn) {
+  document.querySelectorAll('.pmbok-panel').forEach((p,i) => p.style.display = i===idx ? 'block' : 'none');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Análisis tabs ──
+function showAnalisis(key, btn) {
+  document.querySelectorAll('.analisis-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.analisis-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + key).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Smooth scroll ──
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if(t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
